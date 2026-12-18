@@ -1,0 +1,9 @@
+{
+  "name": "batl-rooms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "غرف باتل - WebSocket relay",
+  "main": "rooms-server.js",
+  "scripts": { "start": "node rooms-server.js" },
+  "engines": { "node": ">=18" }
+}

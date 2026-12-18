@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: batl-rooms
+    runtime: node
+    plan: free
+    buildCommand: "echo no build needed"
+    startCommand: "node rooms-server.js"
+    healthCheckPath: /health
+    autoDeploy: true
