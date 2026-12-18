@@ -94,6 +94,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12160f;colo
   font-weight:800;color:#12200c;background:linear-gradient(180deg,#b6f06a,#6fc23a);
   box-shadow:0 8px 22px rgba(110,190,50,.35);font-family:inherit}
 #end button:active{transform:scale(.97)}
+#end button.ghost{margin-top:0;padding:12px 26px;font-size:16px;font-weight:700;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);box-shadow:none}
 #end .best{font-size:12px;opacity:.55;margin-top:2px}
 
 </style>
@@ -166,6 +168,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12160f;colo
   </div>
 </div>
 
+<script src="rooms-config.js"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -1439,10 +1442,13 @@ function endRound(win, rankOverride) {
     '<div class="stat"><b>#' + ar(bestRank) + '</b><span>أحسن نتيجة</span></div>' +
     '</div>' +
     '<button id="again">العب تاني</button>' +
+    '<button id="roomsBtn" class="ghost">👥 العب مع أصحابك</button>' +
     '<div class="best">' + (win ? 'عاش يا وحش' : 'جرّب تاني، هتظبط') + '</div>';
   el.end.classList.add('show');
   const b = document.getElementById('again');
   if (b) b.addEventListener('click', function () { startRound(); });
+  const rb = document.getElementById('roomsBtn');
+  if (rb) rb.addEventListener('click', function () { location.href = 'room.html'; });
 }
 
 function checkRoundEnd() {
@@ -1703,7 +1709,7 @@ boot();
 'use strict';
 /* ---------- شبكة الغرف: الهوست بيشغّل المحاكاة، والباقي بيستقبل snapshots ---------- */
 const NET = {
-  url: 'wss://batl-rooms.onrender.com',
+  url: (typeof window !== 'undefined' && window.BATL_SRV) ? window.BATL_SRV : 'wss://batl-rooms.onrender.com',
   ws: null, role: 'solo', code: '', slot: 0, room: null,
   humans: 1, started: false, seed: 0, connected: false, lastSnap: 0,
   bySlot: {}, remoteInputs: {}, err: ''
