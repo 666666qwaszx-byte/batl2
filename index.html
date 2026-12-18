@@ -126,9 +126,17 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12160f;colo
 /* ---------- helpers ---------- */
 const MAPW = 2600;
 const TAU = Math.PI * 2;
-function rnd(a, b) { return a + Math.random() * (b - a); }
-function rndi(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
-function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+/* seeded RNG: same seed -> same map on every client */
+let _seed = 0;
+function seedRandom(v) { _seed = (v | 0) || 1; }
+function rnd01() {
+  if (!_seed) return Math.random();
+  _seed = (Math.imul(_seed, 1664525) + 1013904223) | 0;
+  return ((_seed >>> 8) & 0xffffff) / 0x1000000;
+}
+function rnd(a, b) { return a + rnd01() * (b - a); }
+function rndi(a, b) { return Math.floor(a + rnd01() * (b - a + 1)); }
+function pick(a) { return a[Math.floor(rnd01() * a.length)]; }
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function lerp(a, b, t) { return a + (b - a) * t; }
 function d2(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
@@ -205,10 +213,10 @@ function addWall(x, y, w, h, kind) {
   MAP.walls.push({ x: x, y: y, w: w, h: h, kind: kind || 'wall' });
 }
 function addCrate(x, y) {
-  MAP.crates.push({ x: x, y: y, taken: false, r: 15, bob: Math.random() * TAU });
+  MAP.crates.push({ x: x, y: y, taken: false, r: 15, bob: rnd01() * TAU });
 }
 function addPickup(x, y, type) {
-  MAP.pickups.push({ x: x, y: y, type: type, taken: false, r: 13, bob: Math.random() * TAU });
+  MAP.pickups.push({ x: x, y: y, type: type, taken: false, r: 13, bob: rnd01() * TAU });
 }
 
 function genWorld() {
@@ -242,8 +250,8 @@ function genWorld() {
       const by = gy * CELL + 90 + rnd(-40, 40);
       const cx = bx + 120, cy = by + 120;
       if (dist(cx, cy, spawn.x, spawn.y) < 300) continue;
-      if (Math.random() < 0.18) continue;
-      if (Math.random() < 0.45) {
+      if (rnd01() < 0.18) continue;
+      if (rnd01() < 0.45) {
         /* courtyard: low walls with a door gap, crates inside */
         const w = rnd(180, 260), h = rnd(160, 240);
         const th = 16;
@@ -324,25 +332,25 @@ function makeGroundPattern(ctx) {
   g.fillRect(0, 0, 192, 192);
   /* soft blotches */
   for (let i = 0; i < 26; i++) {
-    g.fillStyle = Math.random() < 0.5 ? 'rgba(84,102,50,0.55)' : 'rgba(56,66,34,0.55)';
-    const x = Math.random() * 192, y = Math.random() * 192, r = 10 + Math.random() * 26;
+    g.fillStyle = rnd01() < 0.5 ? 'rgba(84,102,50,0.55)' : 'rgba(56,66,34,0.55)';
+    const x = rnd01() * 192, y = rnd01() * 192, r = 10 + rnd01() * 26;
     g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
   }
   /* grit */
   for (let i = 0; i < 520; i++) {
-    const x = Math.random() * 192, y = Math.random() * 192;
-    g.fillStyle = Math.random() < 0.55 ? 'rgba(226,232,180,0.09)' : 'rgba(0,0,0,0.11)';
-    g.fillRect(x, y, 1 + Math.random() * 2.5, 1 + Math.random() * 2.5);
+    const x = rnd01() * 192, y = rnd01() * 192;
+    g.fillStyle = rnd01() < 0.55 ? 'rgba(226,232,180,0.09)' : 'rgba(0,0,0,0.11)';
+    g.fillRect(x, y, 1 + rnd01() * 2.5, 1 + rnd01() * 2.5);
   }
   /* grass tufts */
   for (let i = 0; i < 70; i++) {
-    const x = Math.random() * 192, y = Math.random() * 192;
+    const x = rnd01() * 192, y = rnd01() * 192;
     g.strokeStyle = 'rgba(134,166,80,0.32)';
     g.lineWidth = 1.6;
     g.beginPath();
     for (let k = 0; k < 3; k++) {
       g.moveTo(x + (k - 1) * 2.4, y + 2);
-      g.lineTo(x + (k - 1) * 4.2, y - 4 - Math.random() * 2);
+      g.lineTo(x + (k - 1) * 4.2, y - 4 - rnd01() * 2);
     }
     g.stroke();
   }
